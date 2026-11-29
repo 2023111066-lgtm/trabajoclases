@@ -64,14 +64,21 @@ class Paciente:
             return errores
         con = BaseDatos.conectar()
         try:
+            fila = con.execute("SELECT dni FROM paciente WHERE id_paciente=?",
+                               (self.id_paciente,)).fetchone()
+            dni_anterior = fila["dni"] if fila else None
             con.execute(
                 "UPDATE paciente SET dni=?, nombres=?, apellidos=?, fecha_nacimiento=?, sexo=?, telefono=? "
                 "WHERE id_paciente=?",
                 (self.dni, self.nombres, self.apellidos, self.fecha_nacimiento, self.sexo,
                  self.telefono, self.id_paciente),
             )
+            # Corrección (error E-01): si cambia el DNI, las citas del paciente lo siguen.
+            if dni_anterior and dni_anterior != self.dni:
+                con.execute("UPDATE cita SET dni=? WHERE dni=?", (self.dni, dni_anterior))
             con.commit()
         except sqlite3.IntegrityError:
+            con.rollback()
             return ["Ya existe otro paciente con ese DNI."]
         finally:
             con.close()

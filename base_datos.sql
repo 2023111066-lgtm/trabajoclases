@@ -26,6 +26,10 @@ INSERT OR IGNORE INTO paciente (dni, nombres, apellidos, fecha_nacimiento, sexo,
 ('70001125', 'Lucía', 'Paredes Cruz', '2003-01-19', 'F', '956789012'),
 ('70044446', 'Jorge', 'Salazar Díaz', '1992-09-08', 'M', '967890123');
 
-INSERT INTO cita (dni, fecha, hora, motivo, estado) VALUES
-('12345678', '2026-12-12', '12:12', 'revision', 'Programada'),
-('87654321', '2026-12-15', '09:30', 'control', 'Programada');
+-- Corrección (error E-02): cada cita se inserta solo si no existe, así el script se puede ejecutar varias veces.
+INSERT INTO cita (dni, fecha, hora, motivo, estado)
+SELECT '12345678', '2026-12-12', '12:12', 'revision', 'Programada'
+WHERE NOT EXISTS (SELECT 1 FROM cita WHERE dni='12345678' AND fecha='2026-12-12' AND hora='12:12');
+INSERT INTO cita (dni, fecha, hora, motivo, estado)
+SELECT '87654321', '2026-12-15', '09:30', 'control', 'Programada'
+WHERE NOT EXISTS (SELECT 1 FROM cita WHERE dni='87654321' AND fecha='2026-12-15' AND hora='09:30');
